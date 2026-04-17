@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RTMP Echo</title>
+  <script src="mpegts-1.7.3.min.js"></script>
+  <style>
+    body {
+      font-family: sans-serif;
+      margin: 24px;
+    }
+    textarea {
+      width: 100%;
+      max-width: 720px;
+      height: 88px;
+      display: block;
+      margin-bottom: 12px;
+    }
+    button {
+      padding: 8px 14px;
+    }
+    #status {
+      margin: 12px 0;
+      color: #444;
+    }
+    video {
+      width: 100%;
+      max-width: 720px;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <h1>RTMP Echo</h1>
+  <form id="echo-form">
+    <p>输入文本后提交，后端会调用数字人播报。</p>
+    <textarea id="message">test</textarea>
+    <button type="submit">Send</button>
+  </form>
+  <div id="status">Idle</div>
+  <video id="video_player" controls autoplay muted playsinline></video>
+
+  <script>
+    const host = window.location.hostname;
+    const statusEl = document.getElementById('status');
+
+    if (window.mpegts && mpegts.getFeatureList().mseLivePlayback) {
+      const flvPlayer = mpegts.createPlayer({
+        type: 'flv',
+        url: 'http://' + host + ':8080/live/livestream.flv',
+        isLive: true,
+        enableStashBuffer: false
+      });
+      flvPlayer.attachMediaElement(document.getElementById('video_player'));
+      flvPlayer.load();
+      flvPlayer.play();
+    } else {
+      statusEl.textContent = 'Current browser does not support mpegts live playback.';
+    }
+
+    document.getElementById('echo-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const message = document.getElementById('message').value.trim();
+      if (!message) {
+        statusEl.textContent = 'Text is empty.';
+        return;
+      }
+
+      statusEl.textContent = 'Submitting...';
+
+      try {
+        const body = new URLSearchParams();
+        body.append('question', message);
+
+        const response = await fetch('http://' + host + ':8000/humanecho', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
+          },
+          body
+        });
+
+        const text = await response.text();
+        statusEl.textContent = response.ok ? 'Submitted: ' + text : 'Request failed: ' + text;
+      } catch (error) {
+        statusEl.textContent = 'Request failed: ' + error;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WebRTC Preview</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      margin: 24px;
+    }
+    .controls {
+      margin-bottom: 16px;
+    }
+    button {
+      padding: 8px 14px;
+      margin-right: 8px;
+    }
+    video {
+      width: 100%;
+      max-width: 720px;
+      background: #000;
+    }
+  </style>
+</head>
+<body>
+  <h1>WebRTC Preview</h1>
+  <div class="controls">
+    <label>
+      <input id="use-stun" type="checkbox">
+      Use public STUN server
+    </label>
+  </div>
+  <div class="controls">
+    <button id="start" onclick="start()">Start</button>
+    <button id="stop" onclick="stop()" style="display:none;">Stop</button>
+  </div>
+  <video id="video" autoplay playsinline controls></video>
+  <audio id="audio" autoplay></audio>
+  <script src="client.js"></script>
+</body>
+</html>
